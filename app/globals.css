@@ -1,0 +1,118 @@
+:root {
+  --bg: #f7f8fa;
+  --card: #fff;
+  --line: #e8eaed;
+  --text: #191f28;
+  --sub: #8b95a1;
+  --blue: #3182f6;
+  --blue-bg: #eaf2ff;
+  --red: #f04452;
+  --red-bg: #fdeced;
+  --green: #00b843;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+    "Malgun Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+
+header.top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+header.top h1 { font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -0.4px; }
+header.top .sub { color: var(--sub); font-size: 14px; }
+
+/* 상태 배너 */
+.banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 12px; font-size: 14px;
+  margin: 16px 0 24px;
+}
+.banner.warn { background: #fff8e6; color: #8a6100; }
+.banner.ok { background: #e8f8ee; color: #0b7a35; }
+
+/* 탭 */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.tabs button {
+  background: none; border: 0; padding: 12px 16px; font-size: 15px; font-weight: 600;
+  color: var(--sub); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabs button.on { color: var(--text); border-bottom-color: var(--text); }
+
+/* 카드 */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px;
+}
+.card h2 { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+.card .hint { color: var(--sub); font-size: 13px; margin: 0 0 16px; }
+
+/* 통계 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+.stat .n { font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+.stat .k { color: var(--sub); font-size: 13px; margin-top: 2px; }
+.stat.alert .n { color: var(--red); }
+
+/* 폼 */
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+input[type="text"], textarea {
+  width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
+  font-size: 14px; font-family: inherit; background: #fbfcfd; color: var(--text);
+}
+input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--blue); background: #fff; }
+textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
+.field { margin-bottom: 14px; }
+
+button.primary {
+  background: var(--blue); color: #fff; border: 0; border-radius: 10px;
+  padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+button.primary:disabled { background: #c6d4e8; cursor: default; }
+button.ghost {
+  background: none; border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--sub);
+}
+button.ghost:hover { border-color: var(--red); color: var(--red); }
+
+/* 목록 */
+.row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: 0; }
+.row .main { flex: 1; min-width: 0; }
+.row .title { font-weight: 600; font-size: 15px; }
+.row .meta { color: var(--sub); font-size: 13px; margin-top: 3px; word-break: break-all; }
+
+.tag {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700;
+}
+.tag.blue { background: var(--blue-bg); color: var(--blue); }
+.tag.red { background: var(--red-bg); color: var(--red); }
+
+.empty { color: var(--sub); font-size: 14px; padding: 28px 0; text-align: center; }
+
+/* 챗 */
+.chat { display: flex; flex-direction: column; gap: 12px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+.msg { max-width: 78%; padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.62; white-space: pre-wrap; }
+.msg.me { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: #f1f3f5; border-bottom-left-radius: 4px; }
+.msg .tools { display: block; margin-top: 8px; font-size: 12px; color: var(--sub); }
+.chatbar { display: flex; gap: 8px; margin-top: 16px; }
+.chatbar input { flex: 1; }
+
+code { background: #f1f3f5; padding: 2px 5px; border-radius: 5px; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 20px 14px 60px; }
+  .msg { max-width: 90%; }
+}

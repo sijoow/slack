@@ -18,6 +18,8 @@ export async function getDb() {
 
 export const docsCol = async () => (await getDb()).collection("docs");
 export const logsCol = async () => (await getDb()).collection("logs");
+// 서버리스(Vercel)에서는 호출마다 프로세스가 새로 뜨므로 스레드 맥락을 메모리에 둘 수 없다.
+export const threadsCol = async () => (await getDb()).collection("threads");
 
 // 한국어/영문 혼용 토크나이저. 조사를 거칠게 떼어 "휴가는"과 "휴가"가 같이 잡히게 한다.
 const JOSA = /(은|는|이|가|을|를|에|에서|으로|로|와|과|의|도|만|까지|부터|에게|한테|처럼|보다|라도|이나|나)$/;

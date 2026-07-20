@@ -12,19 +12,33 @@ Slack 에서 `@봇` 을 부르면 **사내 문서를 근거로** 답하는 AI �
 ## 아키텍처
 
 ```
-Slack (Socket Mode)
-   │  @멘션 / DM
-   ▼
-Bolt 핸들러 ──▶ Agent 루프 (Claude claude-sonnet-5)
-   │              │  stop_reason === "tool_use" 인 동안 반복 (최대 8턴)
-   │              ▼
-   │           Tools ── search_docs ─▶ MongoDB (BM25 검색)
-   │                  ├ list_docs
-   │                  ├ save_note   ─▶ 대화 내용을 문서로 재색인
-   │                  └ create_notion_page ─▶ Notion API
+ ┌─ 관리자 웹 (Next.js) ──────────────┐
+ │  문서 CRUD · 질문로그 · 봇 테스트   │
+ └──────────────┬─────────────────────┘
+                │
+ Slack ─────────┤
+  @멘션 / DM    │
+   │            ▼
+   │      Agent 루프 (Claude claude-sonnet-5)
+   │            │  stop_reason === "tool_use" 인 동안 반복 (최대 8턴)
+   │            ▼
+   │      Tools ── search_docs ─▶ MongoDB (BM25 검색)
+   │             ├ list_docs
+   │             ├ save_note   ─▶ 대화 내용을 문서로 재색인
+   │             └ create_notion_page ─▶ Notion API
    │
-   └──▶ logs 컬렉션 ──▶ node-cron (매일 09:00 KST) ──▶ 일일 리포트
+   └──▶ logs 컬렉션 ──▶ 스케줄러 ──▶ 일일 리포트 → Slack
 ```
+
+**두 가지 실행 모드**를 같은 코드로 지원한다.
+
+| | 로컬 (`npm run bot`) | Vercel (`npm run build`) |
+|---|---|---|
+| Slack 연결 | Socket Mode (WebSocket) | HTTP Events API + 서명 검증 |
+| 스케줄러 | `node-cron` | Vercel Cron (`vercel.json`) |
+| 스레드 맥락 | 메모리 `Map` | MongoDB `threads` 컬렉션 |
+
+응답 로직은 `src/slack/reply.js` 한 곳에만 두고 양쪽이 공유한다 — 경로가 달라도 동작이 갈리지 않게.
 
 ## 설계에서 고민한 것
 
@@ -55,21 +69,58 @@ const JOSA = /(은|는|이|가|을|를|에|에서|으로|로|와|과|의|도|만
 Claude 응답은 4~6초 걸린다. 먼저 `_생각 중…_` 을 올린 뒤 `chat.update` 로 교체해,
 사용자가 "먹통인가?" 하고 다시 묻는 상황을 없앴다.
 
+**6. 서버리스의 3초 제약을 ack 분리로 풀었다.**
+Slack 은 3초 안에 200 을 못 받으면 실패로 보고 최대 3번 재시도한다. Claude 는 4~6초가 걸린다.
+그래서 **먼저 200 을 돌려주고** 실제 처리는 `waitUntil` 로 응답 이후에 이어서 돌린다.
+재시도 헤더(`x-slack-retry-num`)와 `event_id` 선점(MongoDB unique `_id`)으로 중복 답변도 막았다 —
+안 그러면 같은 질문에 답이 세 번 달린다.
+
+**7. 관리자 화면이 있어야 실제로 쓰인다.**
+문서를 터미널에서만 올릴 수 있으면 결국 개발자만 쓰는 도구가 된다.
+웹에서 문서를 추가·삭제하고, **답 못 한 질문**을 모아 보여줘 무엇을 보강해야 할지 바로 알 수 있게 했다.
+
 ## 실행
 
 ```bash
 npm install
 cp .env.example .env      # 값 채우기
 npm run seed              # 데모 문서 색인
-npm start                 # Slack 토큰이 있으면 봇, 없으면 CLI 모드
+npm run dev               # 관리자 웹 http://localhost:3600
 ```
 
 | 명령 | 설명 |
 |---|---|
-| `npm start` | 봇 실행 (Socket Mode). 토큰이 없으면 CLI 대화 모드로 폴백 |
+| `npm run dev` | 관리자 웹 + Slack HTTP 엔드포인트 (개발) |
+| `npm run build` / `npm start` | 프로덕션 빌드·실행 |
+| `npm run bot` | 로컬 Socket Mode 봇. 토큰이 없으면 CLI 대화 모드로 폴백 |
 | `npm run seed` | 데모용 사내 문서 4종 색인 |
 | `npm run ingest ./docs` | 로컬 `.md`/`.txt` 폴더를 색인 |
 | `npm run report` | 일일 리포트를 지금 생성해 출력 |
+
+## Vercel 배포
+
+```bash
+npx vercel --prod
+```
+
+환경변수(Vercel 대시보드 → Settings → Environment Variables):
+
+| 키 | 필수 | 비고 |
+|---|:---:|---|
+| `ANTHROPIC_API_KEY` | ✅ | |
+| `MONGODB_URL` | ✅ | Atlas Network Access 에 `0.0.0.0/0` 허용 필요 |
+| `SLACK_BOT_TOKEN` | ✅ | `xoxb-...` |
+| `SLACK_SIGNING_SECRET` | ✅ | 서명 검증용. 없으면 Slack 요청이 전부 401 |
+| `CRON_SECRET` | 권장 | Cron 엔드포인트 무단 호출 차단 |
+| `REPORT_CHANNEL` | | 기본 `#general` |
+| `NOTION_TOKEN` | | `create_notion_page` 도구용 |
+
+배포 후 Slack 앱 설정에서:
+- **Event Subscriptions** → Request URL 에 `https://<배포주소>/api/slack/events`
+  (Socket Mode 는 **꺼야** 한다 — 켜져 있으면 Request URL 을 안 씀)
+- Subscribe to bot events: `app_mention`, `message.im`
+
+배포 상태는 `https://<배포주소>/api/health` 에서 확인할 수 있다.
 
 ## Slack 앱 설정
 

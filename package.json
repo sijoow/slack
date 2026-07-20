@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
+    "dev": "next dev -p 3600",
+    "build": "next build",
+    "start": "next start -p 3600",
+    "bot": "node src/index.js",
     "seed": "node scripts/seed.mjs",
     "ingest": "node scripts/ingest.mjs",
     "report": "node scripts/report-now.mjs"
@@ -17,9 +20,14 @@
     "@anthropic-ai/sdk": "^0.112.3",
     "@notionhq/client": "^5.23.2",
     "@slack/bolt": "^5.0.0",
+    "@slack/web-api": "^8.0.0",
+    "@vercel/functions": "^3.7.5",
     "dotenv": "^17.4.2",
     "mongodb": "^7.5.0",
+    "next": "^16.2.10",
     "node-cron": "^4.6.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "undici": "^8.7.0"
   }
 }
