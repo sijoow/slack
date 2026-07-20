@@ -22,8 +22,16 @@ if (hasSlack) {
   // Slack 토큰이 없어도 에이전트 자체는 검증할 수 있어야 한다.
   console.log("ℹ️  Slack 토큰이 없어 CLI 모드로 실행합니다. (종료: Ctrl+C)\n");
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  let closed = false;
+  rl.on("close", () => {
+    closed = true;
+    process.exit(0);
+  });
   let history = [];
   const prompt = () =>
+    closed
+      ? undefined
+      :
     rl.question("나 > ", async (q) => {
       if (!q.trim()) return prompt();
       const { text, toolsUsed, messages } = await ask(q, history);
