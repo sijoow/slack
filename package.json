@@ -1,0 +1,25 @@
+{
+  "name": "slack-agent",
+  "version": "0.1.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "seed": "node scripts/seed.mjs",
+    "ingest": "node scripts/ingest.mjs",
+    "report": "node scripts/report-now.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Slack 사내 AI 업무비서 — RAG + Tool Calling Agent",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.112.3",
+    "@notionhq/client": "^5.23.2",
+    "@slack/bolt": "^5.0.0",
+    "dotenv": "^17.4.2",
+    "mongodb": "^7.5.0",
+    "node-cron": "^4.6.0",
+    "undici": "^8.7.0"
+  }
+}
