@@ -111,6 +111,7 @@ npx vercel --prod
 | `MONGODB_URL` | ✅ | Atlas Network Access 에 `0.0.0.0/0` 허용 필요 |
 | `SLACK_BOT_TOKEN` | ✅ | `xoxb-...` |
 | `SLACK_SIGNING_SECRET` | ✅ | 서명 검증용. 없으면 Slack 요청이 전부 401 |
+| `ADMIN_PASSWORD` | ✅ | 관리자 화면 Basic 인증. **없으면 누구나 문서를 지울 수 있다** |
 | `CRON_SECRET` | 권장 | Cron 엔드포인트 무단 호출 차단 |
 | `REPORT_CHANNEL` | | 기본 `#general` |
 | `NOTION_TOKEN` | | `create_notion_page` 도구용 |
